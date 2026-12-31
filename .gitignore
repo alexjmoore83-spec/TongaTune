@@ -1,0 +1,27 @@
+# Python environments & caches
+.venv-ml/
+__pycache__/
+*.pyc
+*.pyo
+.cache/
+.cache-hf/
+.cache-py/
+
+# Node / Phase 0 tooling
+node_modules/
+
+# Build & distribution artifacts
+build/
+dist/
+macos/.build/
+*.dmg
+*.zip
+
+# Local recordings, logs & benchmark outputs
+samples/
+*.log
+/*.png
+benchmark_results.json
+
+# macOS
+.DS_Store
