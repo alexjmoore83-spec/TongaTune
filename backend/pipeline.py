@@ -359,22 +359,34 @@ class InferencePipeline:
             self._gemma_model, self._gemma_processor = load(src)
 
     def _ensure_mt_loaded(self, mt_model: str) -> str:
-        if mt_model == "madlad" and MADLAD_CT2_DIR.exists():
-            if self._madlad_translator is None:
-                import ctranslate2
-                import sentencepiece as spm
+        if mt_model == "madlad":
+            if not MADLAD_CT2_DIR.exists():
+                try:
+                    from huggingface_hub import snapshot_download
 
-                self._madlad_sp = spm.SentencePieceProcessor(
-                    model_file=str(MADLAD_CT2_DIR / "spiece.model")
-                )
-                self._madlad_translator = ctranslate2.Translator(
-                    str(MADLAD_CT2_DIR),
-                    device="cpu",
-                    compute_type="int8",
-                    intra_threads=8,
-                    inter_threads=1,
-                )
-            return "madlad"
+                    MADLAD_CT2_DIR.parent.mkdir(parents=True, exist_ok=True)
+                    snapshot_download(
+                        repo_id="Nextcloud-AI/madlad400-3b-mt-ct2-int8",
+                        local_dir=str(MADLAD_CT2_DIR),
+                    )
+                except Exception:
+                    pass
+            if MADLAD_CT2_DIR.exists():
+                if self._madlad_translator is None:
+                    import ctranslate2
+                    import sentencepiece as spm
+
+                    self._madlad_sp = spm.SentencePieceProcessor(
+                        model_file=str(MADLAD_CT2_DIR / "spiece.model")
+                    )
+                    self._madlad_translator = ctranslate2.Translator(
+                        str(MADLAD_CT2_DIR),
+                        device="cpu",
+                        compute_type="int8",
+                        intra_threads=8,
+                        inter_threads=1,
+                    )
+                return "madlad"
 
         if self._opus_model is None:
             import torch
